@@ -17,8 +17,9 @@ LABEL version="0.0.13"
 # Copy build artifacts
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 
-# Install tzdata for timezone data
-RUN apk add -U tzdata
+# Install tzdata for timezone data. The upgrade pulls Alpine security fixes
+# newer than the base image (the scan fails on fixable ones).
+RUN apk upgrade --no-cache && apk add --no-cache tzdata
 
 # Set timezone environment variable (default to UTC if not set)
 ARG TZ=Etc/UTC

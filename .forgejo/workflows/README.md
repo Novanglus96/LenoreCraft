@@ -16,6 +16,7 @@ without an edit here.
 | `docs-release.yml` | `docs.yml@v1` (`mode: release`) | `release: published`, or dispatch by tag |
 | `announce.yml` | `announce.yml@v1` (`target: reddit`) | `release: published`, or dispatch by tag |
 | `pr-title-lint.yml` | `pr-title-lint.yml@v1` | `pull_request` |
+| `security.yml` | `security.yml@v1` (`backend/Dockerfile` + `frontend/Dockerfile` + `frontend` lockfile, blocking) | `pull_request`, or dispatch |
 
 There is no `tests.yml` stub — this repo has no test suite. Add one when it does.
 

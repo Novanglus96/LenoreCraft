@@ -3,7 +3,7 @@
 ###########
 
 # pull official base image
-FROM python:3.11.4-slim-bookworm AS builder
+FROM python:3.11.18-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39 AS builder
 
 # set work directory
 WORKDIR /usr/src/app
@@ -34,7 +34,7 @@ RUN pip wheel --no-cache-dir --no-deps --wheel-dir /usr/src/app/wheels -r requir
 #########
 
 # pull official base image
-FROM python:3.11.4-slim-bookworm
+FROM python:3.11.18-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39
 
 LABEL maintainer="John Adams"
 LABEL version="0.0.13"
@@ -57,11 +57,15 @@ WORKDIR $APP_HOME
 #COPY ./logos/favicon.ico APP_HOME/staticfiles/favicon.ico
 #COPY ./logos/logov2.png APP_HOME/staticfiles/logov2.png
 
-# install dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends netcat-openbsd postgresql-client
+# install dependencies. The upgrade pulls Debian security fixes newer than the
+# base image (the scan fails on fixable ones).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends netcat-openbsd postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /usr/src/app/wheels /wheels
 COPY --from=builder /usr/src/app/requirements.txt .
-RUN pip install --upgrade pip
+# setuptools is upgraded because the base image's copy vendors vulnerable
+# wheel and jaraco.context (the scan fails on them).
+RUN pip install --upgrade pip setuptools
 RUN pip install --no-cache /wheels/*
 
 # copy entrypoint.sh
